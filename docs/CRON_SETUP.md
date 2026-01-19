@@ -76,7 +76,7 @@ This simulates the scheduler and shows which commands would run.
 3. Emails are sent via **Gmail SMTP** to `m.anwar@egyptexpresstvl.com` and `web.dev@egyptexpresstvl.com`
 4. Each reminder is logged in the `reminder_sent` table to prevent duplicates
  
-## Troubleshooting--
+## Troubleshooting
 
 ### Scheduler Not Running?
 - **Linux/macOS:** Check if the crontab entry exists (`crontab -l`)
