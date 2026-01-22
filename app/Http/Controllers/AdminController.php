@@ -17,11 +17,6 @@ class AdminController extends Controller
      */
     public function createUser()
     {
-        // Simple admin check (can be moved to middleware)
-        if (!auth()->user() || !auth()->user()->isAdmin()) { // Assuming isAdmin is implemented or checking email
-            abort(403, 'Unauthorized action.');
-        }
-
         return view('admin.users.create');
     }
 
@@ -32,11 +27,6 @@ class AdminController extends Controller
      */
     public function storeUser(Request $request)
     {
-        // Simple admin check
-        if (!auth()->user() || !auth()->user()->isAdmin()) {
-            abort(403, 'Unauthorized action.');
-        }
-
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
@@ -60,10 +50,6 @@ class AdminController extends Controller
      */
     public function viewLogs()
     {
-        if (!auth()->user() || !auth()->user()->isAdmin()) {
-            abort(403, 'Unauthorized action.');
-        }
-
         // Fetch logs from database with user details
         $logs = ActivityLog::with('user')
             ->orderBy('created_at', 'desc')
