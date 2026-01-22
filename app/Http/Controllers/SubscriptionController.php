@@ -6,15 +6,21 @@ use App\Models\Subscription;
 use App\Models\Category;
 use App\Models\NotificationSetting;
 use App\Services\CurrencyService;
+use App\Http\Requests\StoreSubscriptionRequest;
+use App\Http\Requests\UpdateSubscriptionRequest;
 use Illuminate\Http\Request;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class SubscriptionController extends Controller
 {
+  use AuthorizesRequests;
+
   protected $currencyService;
 
   public function __construct(CurrencyService $currencyService)
   {
     $this->currencyService = $currencyService;
+    $this->authorizeResource(Subscription::class, 'subscription');
   }
 
   /**
@@ -53,20 +59,9 @@ class SubscriptionController extends Controller
   /**
    * Store a newly created subscription
    */
-  public function store(Request $request)
+  public function store(StoreSubscriptionRequest $request)
   {
-    $validated = $request->validate([
-      'name' => 'required|string|max:255',
-      'description' => 'nullable|string',
-      'cost' => 'required|numeric|min:0',
-      'currency' => 'required|string|max:3',
-      'billing_cycle' => 'required|in:monthly,yearly,quarterly',
-      'renewal_date' => 'required|date',
-      'payment_method' => 'nullable|string|max:100',
-      'category_id' => 'nullable|exists:categories,id',
-      'license_key' => 'nullable|string',
-    ]);
-
+    $validated = $request->validated();
     $validated['user_id'] = auth()->id();
 
     auth()->user()->subscriptions()->create($validated);
@@ -99,21 +94,9 @@ class SubscriptionController extends Controller
   /**
    * Update the specified subscription
    */
-  public function update(Request $request, Subscription $subscription)
+  public function update(UpdateSubscriptionRequest $request, Subscription $subscription)
   {
-    $validated = $request->validate([
-      'name' => 'required|string|max:255',
-      'description' => 'nullable|string',
-      'cost' => 'required|numeric|min:0',
-      'currency' => 'required|string|max:3',
-      'billing_cycle' => 'required|in:monthly,yearly,quarterly',
-      'renewal_date' => 'required|date',
-      'payment_method' => 'nullable|string|max:100',
-      'category_id' => 'nullable|exists:categories,id',
-      'license_key' => 'nullable|string',
-    ]);
-
-    $subscription->update($validated);
+    $subscription->update($request->validated());
 
     return redirect()->route('subscriptions.index')
       ->with('success', 'Subscription updated successfully!');
@@ -148,6 +131,9 @@ class SubscriptionController extends Controller
    */
   public function updateField(Request $request, Subscription $subscription)
   {
+    // Authorization is handled by authorizeResource, but updateField is not a standard resource method.
+    $this->authorize('update', $subscription);
+
     $field = $request->input('field');
     $value = $request->input('value');
 
@@ -179,6 +165,9 @@ class SubscriptionController extends Controller
    */
   public function toggleArchive(Subscription $subscription)
   {
+    // Authorization is handled by authorizeResource, but toggleArchive is not a standard resource method.
+    $this->authorize('update', $subscription);
+
     $subscription->update([
       'is_archived' => !$subscription->is_archived
     ]);
